@@ -1,0 +1,105 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1060 610" width="1060" height="610" style="background:#ffffff;">
+  <defs>
+    <marker id="arrow" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+      <path d="M 0 1 L 10 5 L 0 9 z" fill="#14181f"/>
+    </marker>
+    <marker id="arrow-teal" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+      <path d="M 0 1 L 10 5 L 0 9 z" fill="#0f766e"/>
+    </marker>
+    <marker id="arrow-crimson" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="8" markerHeight="8" orient="auto-start-reverse">
+      <path d="M 0 1 L 10 5 L 0 9 z" fill="#b91c1c"/>
+    </marker>
+  </defs>
+
+  <rect x="0" y="0" width="1060" height="610" fill="#ffffff"/>
+  <text x="530" y="28" text-anchor="middle" fill="#14181f" font-family="Times New Roman, Georgia, serif" font-size="15" font-weight="bold">CSE464 Provenance-Enabled RDBMS: Relational and Causal Audit ER Schema</text>
+
+  <!-- STUDENTS -->
+  <rect x="25" y="55" width="265" height="96" fill="#ffffff" stroke="#14181f" stroke-width="1.5"/>
+  <rect x="25" y="55" width="265" height="26" fill="#14181f"/>
+  <text x="157" y="72" text-anchor="middle" fill="#ffffff" font-family="Courier New, monospace" font-size="12" font-weight="bold">STUDENTS</text>
+  <text x="37" y="100" fill="#14181f" font-family="Courier New, monospace" font-size="10.5"><tspan fill="#1d4ed8" font-weight="bold">PK</tspan> student_id   : NUMBER</text>
+  <text x="37" y="119" fill="#14181f" font-family="Courier New, monospace" font-size="10.5">   student_name : VARCHAR2(60)</text>
+  <text x="37" y="138" fill="#5b616e" font-family="Courier New, monospace" font-size="10">   CHECK (student_id &gt; 0)</text>
+
+  <!-- WORKSHOPS -->
+  <rect x="25" y="215" width="265" height="132" fill="#ffffff" stroke="#14181f" stroke-width="1.5"/>
+  <rect x="25" y="215" width="265" height="26" fill="#14181f"/>
+  <text x="157" y="232" text-anchor="middle" fill="#ffffff" font-family="Courier New, monospace" font-size="12" font-weight="bold">WORKSHOPS</text>
+  <text x="37" y="259" fill="#14181f" font-family="Courier New, monospace" font-size="10.5"><tspan fill="#1d4ed8" font-weight="bold">PK</tspan> workshop_id : NUMBER</text>
+  <text x="37" y="278" fill="#14181f" font-family="Courier New, monospace" font-size="10.5">   title       : VARCHAR2(60)</text>
+  <text x="37" y="297" fill="#14181f" font-family="Courier New, monospace" font-size="10.5">   status      : VARCHAR2(12)</text>
+  <text x="37" y="316" fill="#14181f" font-family="Courier New, monospace" font-size="10.5">   reason      : VARCHAR2(100)</text>
+  <text x="37" y="335" fill="#5b616e" font-family="Courier New, monospace" font-size="9.5">   OPEN=&gt;NULL | CANCELLED=&gt;reason</text>
+
+  <!-- BOOKINGS -->
+  <rect x="370" y="95" width="285" height="142" fill="#ffffff" stroke="#14181f" stroke-width="1.5"/>
+  <rect x="370" y="95" width="285" height="26" fill="#14181f"/>
+  <text x="512" y="112" text-anchor="middle" fill="#ffffff" font-family="Courier New, monospace" font-size="12" font-weight="bold">BOOKINGS</text>
+  <text x="382" y="139" fill="#14181f" font-family="Courier New, monospace" font-size="10.5"><tspan fill="#1d4ed8" font-weight="bold">PK,FK</tspan> workshop_id : NUMBER</text>
+  <text x="382" y="158" fill="#14181f" font-family="Courier New, monospace" font-size="10.5"><tspan fill="#1d4ed8" font-weight="bold">PK,FK</tspan> student_id  : NUMBER</text>
+  <text x="382" y="177" fill="#14181f" font-family="Courier New, monospace" font-size="10.5">      status      : VARCHAR2(12)</text>
+  <text x="382" y="196" fill="#14181f" font-family="Courier New, monospace" font-size="10.5"><tspan fill="#b91c1c" font-weight="bold">FK</tspan>    cause_id    : NUMBER (nullable)</text>
+  <text x="382" y="220" fill="#b91c1c" font-family="Courier New, monospace" font-size="9.5">CHECK (CANCELLED &lt;=&gt; cause_id NN)</text>
+
+  <!-- WORKSHOP_AUDIT -->
+  <rect x="740" y="55" width="295" height="295" fill="#f8fafc" stroke="#0f766e" stroke-width="1.5"/>
+  <rect x="740" y="55" width="295" height="26" fill="#0f766e"/>
+  <text x="887" y="72" text-anchor="middle" fill="#ffffff" font-family="Courier New, monospace" font-size="12" font-weight="bold">WORKSHOP_AUDIT (Append-Only)</text>
+  <text x="752" y="99" fill="#14181f" font-family="Courier New, monospace" font-size="10.5"><tspan fill="#1d4ed8" font-weight="bold">PK</tspan>    event_id     : NUMBER</text>
+  <text x="752" y="117" fill="#14181f" font-family="Courier New, monospace" font-size="10.5">      source_table : 'WORKSHOPS'</text>
+  <text x="752" y="135" fill="#14181f" font-family="Courier New, monospace" font-size="10.5"><tspan fill="#0f766e" font-weight="bold">UQ</tspan>    workshop_id  : NUMBER</text>
+  <text x="752" y="153" fill="#14181f" font-family="Courier New, monospace" font-size="10.5">      action_type  : INS/UPD/DEL</text>
+  <text x="752" y="171" fill="#14181f" font-family="Courier New, monospace" font-size="10.5">      old_title / new_title</text>
+  <text x="752" y="189" fill="#14181f" font-family="Courier New, monospace" font-size="10.5">      old_status   : VARCHAR2(12)</text>
+  <text x="752" y="207" fill="#14181f" font-family="Courier New, monospace" font-size="10.5"><tspan fill="#0f766e" font-weight="bold">UQ</tspan>    new_status   : VARCHAR2(12)</text>
+  <text x="752" y="225" fill="#14181f" font-family="Courier New, monospace" font-size="10.5">      old_reason / new_reason</text>
+  <text x="752" y="243" fill="#14181f" font-family="Courier New, monospace" font-size="10.5">      changed_by   : SESSION_USER</text>
+  <text x="752" y="261" fill="#14181f" font-family="Courier New, monospace" font-size="10.5">      changed_at   : TSTZ</text>
+  <line x1="750" y1="274" x2="1025" y2="274" stroke="#0f766e" stroke-dasharray="3,3"/>
+  <text x="752" y="294" fill="#0f766e" font-family="Courier New, monospace" font-size="10">UQ (event_id, workshop_id, new_status)</text>
+  <text x="752" y="316" fill="#b91c1c" font-family="Courier New, monospace" font-size="10">Guard: ORA-20020 on UPDATE / DELETE</text>
+  <text x="752" y="335" fill="#5b616e" font-family="Courier New, monospace" font-size="9.5">Sequence: workshop_event_seq (NOCACHE)</text>
+
+  <!-- BOOKING_AUDIT -->
+  <rect x="370" y="375" width="295" height="212" fill="#f8fafc" stroke="#0f766e" stroke-width="1.5"/>
+  <rect x="370" y="375" width="295" height="26" fill="#0f766e"/>
+  <text x="517" y="392" text-anchor="middle" fill="#ffffff" font-family="Courier New, monospace" font-size="12" font-weight="bold">BOOKING_AUDIT (Append-Only)</text>
+  <text x="382" y="419" fill="#14181f" font-family="Courier New, monospace" font-size="10.5"><tspan fill="#1d4ed8" font-weight="bold">PK</tspan> event_id     : NUMBER</text>
+  <text x="382" y="437" fill="#14181f" font-family="Courier New, monospace" font-size="10.5">   source_table : 'BOOKINGS'</text>
+  <text x="382" y="455" fill="#14181f" font-family="Courier New, monospace" font-size="10.5">   workshop_id  : NUMBER</text>
+  <text x="382" y="473" fill="#14181f" font-family="Courier New, monospace" font-size="10.5">   student_id   : NUMBER</text>
+  <text x="382" y="491" fill="#14181f" font-family="Courier New, monospace" font-size="10.5">   action_type  : INS/UPD/DEL</text>
+  <text x="382" y="509" fill="#14181f" font-family="Courier New, monospace" font-size="10.5">   old_status / new_status</text>
+  <text x="382" y="527" fill="#14181f" font-family="Courier New, monospace" font-size="10.5"><tspan fill="#b91c1c" font-weight="bold">FK</tspan> old_cause_id / new_cause_id</text>
+  <text x="382" y="545" fill="#14181f" font-family="Courier New, monospace" font-size="10.5">   changed_by / changed_at (TSTZ)</text>
+  <text x="382" y="564" fill="#b91c1c" font-family="Courier New, monospace" font-size="10">Guard: ORA-20021 on UPDATE / DELETE</text>
+  <text x="382" y="579" fill="#5b616e" font-family="Courier New, monospace" font-size="9.5">Sequence: booking_event_seq (NOCACHE)</text>
+
+  <!-- Relationships -->
+  <!-- STUDENTS -> BOOKINGS -->
+  <path d="M 290 103 L 330 103 L 330 154 L 370 154" fill="none" stroke="#14181f" stroke-width="1.5" marker-end="url(#arrow)"/>
+  <text x="298" y="95" fill="#14181f" font-family="Times New Roman, serif" font-size="11">1 : N</text>
+
+  <!-- WORKSHOPS -> BOOKINGS -->
+  <path d="M 290 255 L 330 255 L 330 135 L 370 135" fill="none" stroke="#14181f" stroke-width="1.5" marker-end="url(#arrow)"/>
+  <text x="298" y="247" fill="#14181f" font-family="Times New Roman, serif" font-size="11">1 : N</text>
+
+  <!-- BOOKINGS -> WORKSHOP_AUDIT (Composite Causal FK) -->
+  <path d="M 655 192 L 698 192 L 698 290 L 740 290" fill="none" stroke="#b91c1c" stroke-width="2" marker-end="url(#arrow-crimson)"/>
+  <rect x="545" y="271" width="166" height="36" fill="#fef2f2" stroke="#b91c1c" stroke-width="1"/>
+  <text x="628" y="286" text-anchor="middle" fill="#b91c1c" font-family="Times New Roman, serif" font-size="10.5" font-weight="bold">Composite Causal FK</text>
+  <text x="628" y="300" text-anchor="middle" fill="#b91c1c" font-family="Courier New, monospace" font-size="9.5">(cause_id, ws_id, status)</text>
+
+  <!-- WORKSHOPS -> WORKSHOP_AUDIT (log_workshop trigger) -->
+  <path d="M 157 347 L 157 362 L 840 362 L 840 350" fill="none" stroke="#5b616e" stroke-width="1.2" stroke-dasharray="4,4" marker-end="url(#arrow)"/>
+  <text x="172" y="357" text-anchor="start" fill="#5b616e" font-family="Times New Roman, serif" font-size="10">log_workshop logs I/U/D (cascades CANCELLED to BOOKINGS)</text>
+
+  <!-- BOOKINGS -> BOOKING_AUDIT (log_booking trigger) -->
+  <path d="M 485 237 L 485 375" fill="none" stroke="#5b616e" stroke-width="1.2" stroke-dasharray="4,4" marker-end="url(#arrow)"/>
+  <text x="477" y="302" text-anchor="end" fill="#5b616e" font-family="Times New Roman, serif" font-size="10.5">log_booking captures I/U/D</text>
+
+  <!-- BOOKING_AUDIT -> WORKSHOP_AUDIT -->
+  <path d="M 665 523 L 887 523 L 887 350" fill="none" stroke="#0f766e" stroke-width="1.6" stroke-dasharray="5,3" marker-end="url(#arrow-teal)"/>
+  <text x="776" y="540" text-anchor="middle" fill="#0f766e" font-family="Times New Roman, serif" font-size="10.5">old_cause_id / new_cause_id -&gt; event_id</text>
+</svg>

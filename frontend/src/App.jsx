@@ -4,7 +4,6 @@ import { api } from "./api";
 import OperationsWorkspace from "./components/OperationsWorkspace";
 import LineageTracer from "./components/LineageTracer";
 import AuditExplorer from "./components/AuditExplorer";
-import QueryLab from "./components/QueryLab";
 
 export default function App() {
   const [activeTab, setActiveTab] = useState("operations");
@@ -23,7 +22,7 @@ export default function App() {
       setHealth(h);
       setState(s);
     } catch (err) {
-      setBanner({ type: "error", message: `Backend connection failed: ${err.message}` });
+      setBanner({ type: "error", message: `Database connection error: ${err.message}` });
     }
   }, []);
 
@@ -73,7 +72,7 @@ export default function App() {
       else if (actionName === "withdrawBooking")
         await api.withdrawBooking(payload.workshopId, payload.studentId);
       else if (actionName === "deleteBooking")
-        await api.deleteBooking(payload.workshopId, payload.studentId);
+        await api.deleteBooking(payload.workshop_id ?? payload.workshopId, payload.student_id ?? payload.studentId);
 
       setBanner({ type: "success", message: successMessage });
       await loadCore();
@@ -97,24 +96,15 @@ export default function App() {
       <header className="ledger-header">
         <div className="header-top">
           <div>
-            <div className="brand-eyebrow">
-              CSE464 · Advanced Database Systems · Provenance-Enabled RDBMS
-            </div>
-            <h1 className="brand-title">Oracle 26ai Causal Provenance Ledger</h1>
+            <div className="brand-eyebrow">CSE464 · Workshop Booking System</div>
+            <h1 className="brand-title">Workshop Booking &amp; Provenance</h1>
           </div>
 
           <div className="header-telemetry">
             <span className="telemetry-pill">
               <span className={health ? "dot-live" : "dot-err"} />
-              {health
-                ? `${health.session_user} @ ${health.container} (${health.oracledb_thin ? "THIN" : "THICK"})`
-                : "Connecting…"}
+              {health ? `${health.session_user} @ ${health.container}` : "Connecting…"}
             </span>
-            {state && (
-              <span className="telemetry-pill">
-                Audit Events: {state.counts.workshop_audit}W / {state.counts.booking_audit}B
-              </span>
-            )}
             <button
               type="button"
               className="btn"
@@ -134,21 +124,14 @@ export default function App() {
             className={`nav-tab ${activeTab === "operations" ? "active" : ""}`}
             onClick={() => setActiveTab("operations")}
           >
-            <span className="nav-index">01</span> Live Operations &amp; Causal Lineage
+            Workshops &amp; Bookings
           </button>
           <button
             type="button"
             className={`nav-tab ${activeTab === "audit" ? "active" : ""}`}
             onClick={() => setActiveTab("audit")}
           >
-            <span className="nav-index">02</span> Provenance Audit Explorer
-          </button>
-          <button
-            type="button"
-            className={`nav-tab ${activeTab === "queries" ? "active" : ""}`}
-            onClick={() => setActiveTab("queries")}
-          >
-            <span className="nav-index">03</span> Provenance Query Lab &amp; Proofs
+            Audit History
           </button>
         </nav>
       </header>
@@ -156,7 +139,7 @@ export default function App() {
       <main className="main-content">
         {banner && (
           <div className={`status-banner ${banner.type}`} role="status">
-            <span className="mono">{banner.message}</span>
+            <span>{banner.message}</span>
             <button
               type="button"
               className="btn btn-sm"
@@ -191,15 +174,6 @@ export default function App() {
             refreshKey={refreshKey}
             onTraceWorkshop={(wId) => handleAuditTraceJump("workshop", wId)}
             onTraceBooking={(wId, sId) => handleAuditTraceJump("booking", wId, sId)}
-          />
-        )}
-
-        {activeTab === "queries" && (
-          <QueryLab
-            onMutateRefresh={() => {
-              loadCore();
-              setRefreshKey((k) => k + 1);
-            }}
           />
         )}
       </main>

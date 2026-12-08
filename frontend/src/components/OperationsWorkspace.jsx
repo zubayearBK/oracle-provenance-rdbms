@@ -1,5 +1,5 @@
 import React, { useState } from "react";
-import { Plus, Ban, Trash2, Edit3, UserPlus, LogOut } from "lucide-react";
+import { Plus, Ban, Trash2, Edit3, UserPlus, LogOut, ChevronDown, ChevronUp } from "lucide-react";
 
 function StatusBadge({ status }) {
   const map = {
@@ -18,10 +18,13 @@ export default function OperationsWorkspace({
   onSelectBooking,
   onAction,
 }) {
+  const [showManageDrawer, setShowManageDrawer] = useState(false);
+
   const [newWsId, setNewWsId] = useState("");
   const [newWsTitle, setNewWsTitle] = useState("");
   const [newStId, setNewStId] = useState("");
   const [newStName, setNewStName] = useState("");
+
   const [bookWsId, setBookWsId] = useState("20");
   const [bookStId, setBookStId] = useState("102");
 
@@ -40,7 +43,7 @@ export default function OperationsWorkspace({
     const ok = await onAction(
       "createWorkshop",
       { workshop_id: Number(newWsId), title: newWsTitle.trim() },
-      `Created workshop #${newWsId} (${newWsTitle.trim()})`,
+      `Created workshop "${newWsTitle.trim()}" (#${newWsId})`,
       () => onSelectWorkshop(Number(newWsId))
     );
     if (ok) {
@@ -55,7 +58,7 @@ export default function OperationsWorkspace({
     const ok = await onAction(
       "createStudent",
       { student_id: Number(newStId), student_name: newStName.trim() },
-      `Registered student #${newStId} (${newStName.trim()})`
+      `Registered student ${newStName.trim()} (#${newStId})`
     );
     if (ok) {
       setNewStId("");
@@ -78,18 +81,23 @@ export default function OperationsWorkspace({
 
   return (
     <div className="stack-gap">
-      {/* Live DML Command Strip */}
+      {/* Primary Booking Bar + Optional Setup Drawer */}
       <div className="panel">
         <div className="panel-header">
           <div>
-            <div className="panel-sub">Live DML Operations</div>
-            <h2 className="panel-title">Execute Provenance-Tracked Mutations</h2>
+            <div className="panel-sub">Registration Desk</div>
+            <h2 className="panel-title">Book a Student</h2>
           </div>
-          <span className="mono" style={{ fontSize: 11.5, color: "var(--muted)" }}>
-            Triggers fire synchronously in Oracle 26ai
-          </span>
+          <button
+            type="button"
+            className="btn btn-sm"
+            onClick={() => setShowManageDrawer((v) => !v)}
+          >
+            {showManageDrawer ? <ChevronUp size={13} /> : <ChevronDown size={13} />}
+            {showManageDrawer ? "Hide Setup" : "New Workshop / Student"}
+          </button>
         </div>
-        <div className="panel-body stack-gap">
+        <div className="panel-body stack-gap" style={{ gap: 12 }}>
           <form className="form-grid" onSubmit={handleCreateBooking}>
             <div className="field">
               <label htmlFor="book-ws">Workshop</label>
@@ -124,63 +132,73 @@ export default function OperationsWorkspace({
             </button>
           </form>
 
-          <div style={{ borderTop: "1px solid var(--rule)", paddingTop: 12, display: "flex", flexDirection: "column", gap: 10 }}>
-            <form className="form-grid" onSubmit={handleCreateWorkshop}>
-              <div className="field">
-                <label htmlFor="new-ws-id">New Workshop ID</label>
-                <input
-                  id="new-ws-id"
-                  type="number"
-                  min="1"
-                  placeholder="e.g. 50"
-                  value={newWsId}
-                  onChange={(e) => setNewWsId(e.target.value)}
-                />
-              </div>
-              <div className="field">
-                <label htmlFor="new-ws-title">Workshop Title</label>
-                <input
-                  id="new-ws-title"
-                  type="text"
-                  maxLength={60}
-                  placeholder="e.g. Query Optimization"
-                  value={newWsTitle}
-                  onChange={(e) => setNewWsTitle(e.target.value)}
-                />
-              </div>
-              <button type="submit" className="btn">
-                <Plus size={14} /> Create Workshop
-              </button>
-            </form>
+          {showManageDrawer && (
+            <div
+              style={{
+                borderTop: "1px solid var(--rule)",
+                paddingTop: 12,
+                display: "flex",
+                flexDirection: "column",
+                gap: 10,
+              }}
+            >
+              <form className="form-grid" onSubmit={handleCreateWorkshop}>
+                <div className="field">
+                  <label htmlFor="new-ws-id">Workshop ID</label>
+                  <input
+                    id="new-ws-id"
+                    type="number"
+                    min="1"
+                    placeholder="e.g. 50"
+                    value={newWsId}
+                    onChange={(e) => setNewWsId(e.target.value)}
+                  />
+                </div>
+                <div className="field">
+                  <label htmlFor="new-ws-title">Title</label>
+                  <input
+                    id="new-ws-title"
+                    type="text"
+                    maxLength={60}
+                    placeholder="e.g. Query Optimization"
+                    value={newWsTitle}
+                    onChange={(e) => setNewWsTitle(e.target.value)}
+                  />
+                </div>
+                <button type="submit" className="btn">
+                  <Plus size={14} /> Create Workshop
+                </button>
+              </form>
 
-            <form className="form-grid" onSubmit={handleCreateStudent}>
-              <div className="field">
-                <label htmlFor="new-st-id">New Student ID</label>
-                <input
-                  id="new-st-id"
-                  type="number"
-                  min="1"
-                  placeholder="e.g. 106"
-                  value={newStId}
-                  onChange={(e) => setNewStId(e.target.value)}
-                />
-              </div>
-              <div className="field">
-                <label htmlFor="new-st-name">Student Name</label>
-                <input
-                  id="new-st-name"
-                  type="text"
-                  maxLength={60}
-                  placeholder="e.g. Farhan"
-                  value={newStName}
-                  onChange={(e) => setNewStName(e.target.value)}
-                />
-              </div>
-              <button type="submit" className="btn">
-                <UserPlus size={14} /> Add Student
-              </button>
-            </form>
-          </div>
+              <form className="form-grid" onSubmit={handleCreateStudent}>
+                <div className="field">
+                  <label htmlFor="new-st-id">Student ID</label>
+                  <input
+                    id="new-st-id"
+                    type="number"
+                    min="1"
+                    placeholder="e.g. 106"
+                    value={newStId}
+                    onChange={(e) => setNewStId(e.target.value)}
+                  />
+                </div>
+                <div className="field">
+                  <label htmlFor="new-st-name">Student Name</label>
+                  <input
+                    id="new-st-name"
+                    type="text"
+                    maxLength={60}
+                    placeholder="e.g. Farhan"
+                    value={newStName}
+                    onChange={(e) => setNewStName(e.target.value)}
+                  />
+                </div>
+                <button type="submit" className="btn">
+                  <UserPlus size={14} /> Add Student
+                </button>
+              </form>
+            </div>
+          )}
         </div>
       </div>
 
@@ -237,19 +255,19 @@ export default function OperationsWorkspace({
             >
               <div className="field field-wide">
                 <label>
-                  Cancel Workshop #{cancelTarget.workshop_id} ({cancelTarget.title}) — Causal Reason
+                  Cancel Workshop #{cancelTarget.workshop_id} ({cancelTarget.title}) — Reason Required
                 </label>
                 <input
                   type="text"
-                  placeholder="Required reason (e.g. Instructor unavailable)"
+                  placeholder="e.g. Lab unavailable"
                   value={cancelReason}
                   onChange={(e) => setCancelReason(e.target.value)}
                   required
                 />
               </div>
               <div className="action-strip">
-                <button type="submit" className="btn btn-danger">Confirm Cancel Cascade</button>
-                <button type="button" className="btn" onClick={() => setCancelTarget(null)}>Abort</button>
+                <button type="submit" className="btn btn-danger">Confirm Cancellation</button>
+                <button type="button" className="btn" onClick={() => setCancelTarget(null)}>Back</button>
               </div>
             </form>
           </div>
@@ -260,8 +278,8 @@ export default function OperationsWorkspace({
       <div className="panel">
         <div className="panel-header">
           <div>
-            <div className="panel-sub">WORKSHOPS · Click row to trace lineage</div>
-            <h2 className="panel-title">Workshops Register ({workshops.length})</h2>
+            <div className="panel-sub">Click any row to inspect its history</div>
+            <h2 className="panel-title">Workshops ({workshops.length})</h2>
           </div>
         </div>
         <div className="table-wrap">
@@ -271,7 +289,6 @@ export default function OperationsWorkspace({
                 <th>ID</th>
                 <th>Title</th>
                 <th>Status</th>
-                <th>Reason</th>
                 <th>Bookings</th>
                 <th>Actions</th>
               </tr>
@@ -281,6 +298,7 @@ export default function OperationsWorkspace({
                 const isSelected =
                   selectedTarget?.kind === "workshop" &&
                   selectedTarget?.workshopId === w.workshop_id;
+                const totalBookings = w.booked_count + w.cancelled_count + w.withdrawn_count;
                 return (
                   <tr
                     key={w.workshop_id}
@@ -288,54 +306,68 @@ export default function OperationsWorkspace({
                     onClick={() => onSelectWorkshop(w.workshop_id)}
                   >
                     <td className="mono" style={{ fontWeight: 600 }}>#{w.workshop_id}</td>
-                    <td><strong>{w.title}</strong></td>
+                    <td>
+                      <strong>{w.title}</strong>
+                      {w.reason && (
+                        <div style={{ fontSize: 12, color: "var(--crimson)" }}>
+                          Reason: {w.reason}
+                        </div>
+                      )}
+                    </td>
                     <td><StatusBadge status={w.status} /></td>
-                    <td>{w.reason || <span className="mono" style={{ color: "var(--muted)" }}>—</span>}</td>
                     <td className="mono" style={{ fontSize: 12 }}>
-                      {w.booked_count}B / {w.cancelled_count}C / {w.withdrawn_count}W
+                      {w.booked_count} active
+                      {w.cancelled_count > 0 ? ` · ${w.cancelled_count} cancelled` : ""}
+                      {w.withdrawn_count > 0 ? ` · ${w.withdrawn_count} withdrawn` : ""}
                     </td>
                     <td onClick={(e) => e.stopPropagation()}>
-                      <div className="action-strip">
-                        <button
-                          type="button"
-                          className="btn btn-sm"
-                          onClick={() => {
-                            setRenameTarget(w);
-                            setRenameTitle(w.title);
-                            setCancelTarget(null);
-                          }}
-                          title="Rename workshop (will reject with ORA-20007 if CANCELLED)"
-                        >
-                          <Edit3 size={12} /> Rename
-                        </button>
-                        <button
-                          type="button"
-                          className="btn btn-sm btn-danger"
-                          disabled={w.status === "CANCELLED"}
-                          onClick={() => {
-                            setCancelTarget(w);
-                            setCancelReason("");
-                            setRenameTarget(null);
-                          }}
-                        >
-                          <Ban size={12} /> Cancel
-                        </button>
-                        <button
-                          type="button"
-                          className="btn btn-sm"
-                          onClick={() =>
-                            onAction(
-                              "deleteWorkshop",
-                              { workshopId: w.workshop_id },
-                              `Deleted workshop #${w.workshop_id} (history preserved in workshop_audit)`,
-                              () => onSelectWorkshop(w.workshop_id)
-                            )
-                          }
-                          title="Delete unused workshop (history survives in workshop_audit)"
-                        >
-                          <Trash2 size={12} />
-                        </button>
-                      </div>
+                      {w.status === "OPEN" ? (
+                        <div className="action-strip">
+                          <button
+                            type="button"
+                            className="btn btn-sm"
+                            onClick={() => {
+                              setRenameTarget(w);
+                              setRenameTitle(w.title);
+                              setCancelTarget(null);
+                            }}
+                          >
+                            <Edit3 size={12} /> Rename
+                          </button>
+                          <button
+                            type="button"
+                            className="btn btn-sm btn-danger"
+                            onClick={() => {
+                              setCancelTarget(w);
+                              setCancelReason("");
+                              setRenameTarget(null);
+                            }}
+                          >
+                            <Ban size={12} /> Cancel
+                          </button>
+                          {totalBookings === 0 && (
+                            <button
+                              type="button"
+                              className="btn btn-sm"
+                              onClick={() =>
+                                onAction(
+                                  "deleteWorkshop",
+                                  { workshopId: w.workshop_id },
+                                  `Deleted unused workshop #${w.workshop_id} (history preserved in audit log)`,
+                                  () => onSelectWorkshop(w.workshop_id)
+                                )
+                              }
+                              title="Delete unused workshop"
+                            >
+                              <Trash2 size={12} />
+                            </button>
+                          )}
+                        </div>
+                      ) : (
+                        <span className="mono" style={{ fontSize: 11.5, color: "var(--muted)" }}>
+                          Final
+                        </span>
+                      )}
                     </td>
                   </tr>
                 );
@@ -349,8 +381,8 @@ export default function OperationsWorkspace({
       <div className="panel">
         <div className="panel-header">
           <div>
-            <div className="panel-sub">BOOKINGS · Click row to inspect causal link</div>
-            <h2 className="panel-title">Bookings Register ({bookings.length})</h2>
+            <div className="panel-sub">Click any row to see why it is in its current state</div>
+            <h2 className="panel-title">Bookings ({bookings.length})</h2>
           </div>
         </div>
         <div className="table-wrap">
@@ -360,7 +392,7 @@ export default function OperationsWorkspace({
                 <th>Workshop</th>
                 <th>Student</th>
                 <th>Status</th>
-                <th>Cause Event</th>
+                <th>Reason / Cause</th>
                 <th>Actions</th>
               </tr>
             </thead>
@@ -387,69 +419,60 @@ export default function OperationsWorkspace({
                     <td><StatusBadge status={b.status} /></td>
                     <td>
                       {b.cause_id ? (
-                        <span className="mono" style={{ color: "var(--crimson)", fontSize: 12 }}>
-                          event #{b.cause_id} ({b.causal_reason})
+                        <span style={{ color: "var(--crimson)", fontSize: 12.5 }}>
+                          {b.causal_reason}{" "}
+                          <span className="mono" style={{ fontSize: 11 }}>(Event #{b.cause_id})</span>
                         </span>
+                      ) : b.status === "WITHDRAWN" ? (
+                        <span style={{ color: "var(--muted)", fontSize: 12 }}>Withdrew by student</span>
                       ) : (
-                        <span className="mono" style={{ color: "var(--muted)" }}>NULL</span>
+                        <span style={{ color: "var(--muted)", fontSize: 12 }}>Active</span>
                       )}
                     </td>
                     <td onClick={(e) => e.stopPropagation()}>
-                      <div className="action-strip">
-                        <button
-                          type="button"
-                          className="btn btn-sm"
-                          disabled={b.status !== "BOOKED"}
-                          onClick={() =>
-                            onAction(
-                              "withdrawBooking",
-                              { workshopId: b.workshop_id, studentId: b.student_id },
-                              `Withdrew student #${b.student_id} from workshop #${b.workshop_id}`,
-                              () => onSelectBooking(b.workshop_id, b.student_id)
-                            )
-                          }
-                        >
-                          <LogOut size={12} /> Withdraw
-                        </button>
-                        <button
-                          type="button"
-                          className="btn btn-sm btn-danger"
-                          onClick={() =>
-                            onAction(
-                              "deleteBooking",
-                              { workshopId: b.workshop_id, studentId: b.student_id },
-                              `Deleted booking (${b.workshop_id}, ${b.student_id}) — preserved in booking_audit`,
-                              () => onSelectBooking(b.workshop_id, b.student_id)
-                            )
-                          }
-                          title="Delete booking row (audit image survives)"
-                        >
-                          <Trash2 size={12} />
-                        </button>
-                      </div>
+                      {b.status === "BOOKED" ? (
+                        <div className="action-strip">
+                          <button
+                            type="button"
+                            className="btn btn-sm"
+                            onClick={() =>
+                              onAction(
+                                "withdrawBooking",
+                                { workshopId: b.workshop_id, studentId: b.student_id },
+                                `Withdrew ${b.student_name} from ${b.workshop_title}`,
+                                () => onSelectBooking(b.workshop_id, b.student_id)
+                              )
+                            }
+                          >
+                            <LogOut size={12} /> Withdraw
+                          </button>
+                          <button
+                            type="button"
+                            className="btn btn-sm"
+                            onClick={() =>
+                              onAction(
+                                "deleteBooking",
+                                { workshopId: b.workshop_id, studentId: b.student_id },
+                                `Removed booking (${b.workshop_id}, ${b.student_id}) — kept in audit log`,
+                                () => onSelectBooking(b.workshop_id, b.student_id)
+                              )
+                            }
+                            title="Delete booking row"
+                          >
+                            <Trash2 size={12} />
+                          </button>
+                        </div>
+                      ) : (
+                        <span className="mono" style={{ fontSize: 11.5, color: "var(--muted)" }}>
+                          Final
+                        </span>
+                      )}
                     </td>
                   </tr>
                 );
               })}
             </tbody>
           </table>
-        </div>
-      </div>
-
-      {/* Students Roster */}
-      <div className="panel">
-        <div className="panel-header">
-          <div>
-            <div className="panel-sub">STUDENTS · Normalized Master Entity</div>
-            <h2 className="panel-title">Students Roster ({students.length})</h2>
-          </div>
-        </div>
-        <div className="panel-body" style={{ display: "flex", flexWrap: "wrap", gap: 8 }}>
-          {students.map((s) => (
-            <span key={s.student_id} className="telemetry-pill">
-              <strong>#{s.student_id}</strong> {s.student_name}
-            </span>
-          ))}
         </div>
       </div>
     </div>

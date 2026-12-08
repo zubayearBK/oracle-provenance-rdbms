@@ -1,5 +1,5 @@
 import React, { useEffect, useState } from "react";
-import { Search, ArrowRight, GitBranch, RotateCcw } from "lucide-react";
+import { Search, ArrowRight, RotateCcw, ChevronDown } from "lucide-react";
 import { api } from "../api";
 
 function ActionBadge({ action }) {
@@ -23,15 +23,20 @@ export default function AuditExplorer({ onTraceWorkshop, onTraceBooking, refresh
     student_id: "",
   });
   const [data, setData] = useState({ workshop_audit: [], booking_audit: [], actors: [] });
+  const [queries, setQueries] = useState([]);
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState("");
 
-  const loadAudit = async (activeFilters = filters) => {
+  const loadAuditAndQueries = async (activeFilters = filters) => {
     setLoading(true);
     setError("");
     try {
-      const res = await api.getAudit(activeFilters);
-      setData(res);
+      const [auditRes, queriesRes] = await Promise.all([
+        api.getAudit(activeFilters),
+        api.getProvenanceQueries(),
+      ]);
+      setData(auditRes);
+      setQueries(queriesRes);
     } catch (err) {
       setError(err.message);
     } finally {
@@ -40,12 +45,12 @@ export default function AuditExplorer({ onTraceWorkshop, onTraceBooking, refresh
   };
 
   useEffect(() => {
-    loadAudit(filters);
+    loadAuditAndQueries(filters);
   }, [refreshKey]);
 
   const handleSubmit = (e) => {
     e.preventDefault();
-    loadAudit(filters);
+    loadAuditAndQueries(filters);
   };
 
   const handleReset = () => {
@@ -59,7 +64,7 @@ export default function AuditExplorer({ onTraceWorkshop, onTraceBooking, refresh
       student_id: "",
     };
     setFilters(clean);
-    loadAudit(clean);
+    loadAuditAndQueries(clean);
   };
 
   return (
@@ -68,26 +73,26 @@ export default function AuditExplorer({ onTraceWorkshop, onTraceBooking, refresh
       <div className="panel">
         <div className="panel-header">
           <div>
-            <div className="panel-sub">Append-Only Forensic Ledger</div>
-            <h2 className="panel-title">Filter Audit Trail (`workshop_audit` &amp; `booking_audit`)</h2>
+            <div className="panel-sub">Filterable Provenance Logs</div>
+            <h2 className="panel-title">Audit History</h2>
           </div>
         </div>
         <div className="panel-body">
           <form className="form-grid" onSubmit={handleSubmit}>
             <div className="field">
-              <label htmlFor="f-table">Audit Table</label>
+              <label htmlFor="f-table">Table</label>
               <select
                 id="f-table"
                 value={filters.table}
                 onChange={(e) => setFilters({ ...filters, table: e.target.value })}
               >
-                <option value="ALL">ALL (Both Tables)</option>
-                <option value="WORKSHOPS">WORKSHOPS (workshop_audit)</option>
-                <option value="BOOKINGS">BOOKINGS (booking_audit)</option>
+                <option value="ALL">All Tables</option>
+                <option value="WORKSHOPS">Workshops</option>
+                <option value="BOOKINGS">Bookings</option>
               </select>
             </div>
             <div className="field">
-              <label htmlFor="f-action">Action Type</label>
+              <label htmlFor="f-action">Action</label>
               <select
                 id="f-action"
                 value={filters.action_type}
@@ -100,7 +105,7 @@ export default function AuditExplorer({ onTraceWorkshop, onTraceBooking, refresh
               </select>
             </div>
             <div className="field">
-              <label htmlFor="f-user">Session User</label>
+              <label htmlFor="f-user">User</label>
               <input
                 id="f-user"
                 type="text"
@@ -116,27 +121,7 @@ export default function AuditExplorer({ onTraceWorkshop, onTraceBooking, refresh
               </datalist>
             </div>
             <div className="field">
-              <label htmlFor="f-ws">Workshop ID</label>
-              <input
-                id="f-ws"
-                type="number"
-                placeholder="Any"
-                value={filters.workshop_id}
-                onChange={(e) => setFilters({ ...filters, workshop_id: e.target.value })}
-              />
-            </div>
-            <div className="field">
-              <label htmlFor="f-st">Student ID</label>
-              <input
-                id="f-st"
-                type="number"
-                placeholder="Any"
-                value={filters.student_id}
-                onChange={(e) => setFilters({ ...filters, student_id: e.target.value })}
-              />
-            </div>
-            <div className="field">
-              <label htmlFor="f-from">Date From</label>
+              <label htmlFor="f-from">From Date</label>
               <input
                 id="f-from"
                 type="date"
@@ -145,7 +130,7 @@ export default function AuditExplorer({ onTraceWorkshop, onTraceBooking, refresh
               />
             </div>
             <div className="field">
-              <label htmlFor="f-to">Date To</label>
+              <label htmlFor="f-to">To Date</label>
               <input
                 id="f-to"
                 type="date"
@@ -155,7 +140,7 @@ export default function AuditExplorer({ onTraceWorkshop, onTraceBooking, refresh
             </div>
             <div className="action-strip">
               <button type="submit" className="btn btn-primary" disabled={loading}>
-                <Search size={13} /> Apply Filters
+                <Search size={13} /> Filter
               </button>
               <button type="button" className="btn" onClick={handleReset}>
                 <RotateCcw size={13} /> Reset
@@ -171,23 +156,23 @@ export default function AuditExplorer({ onTraceWorkshop, onTraceBooking, refresh
         <div className="panel">
           <div className="panel-header">
             <div>
-              <div className="panel-sub">WORKSHOP_AUDIT · Immutable Parent Log</div>
-              <h2 className="panel-title">Workshop Audit Events ({data.workshop_audit.length})</h2>
+              <div className="panel-sub">workshop_audit</div>
+              <h2 className="panel-title">Workshop Changes ({data.workshop_audit.length})</h2>
             </div>
           </div>
           <div className="table-wrap">
             <table className="ledger-table">
               <thead>
                 <tr>
-                  <th>Event ID</th>
+                  <th>Event</th>
                   <th>Workshop</th>
                   <th>Action</th>
-                  <th>Title Diff (Old → New)</th>
-                  <th>Status Diff</th>
+                  <th>Title Change</th>
+                  <th>Status Change</th>
                   <th>Reason</th>
-                  <th>Changed By</th>
+                  <th>User</th>
                   <th>Timestamp</th>
-                  <th>Trace</th>
+                  <th>History</th>
                 </tr>
               </thead>
               <tbody>
@@ -199,20 +184,20 @@ export default function AuditExplorer({ onTraceWorkshop, onTraceBooking, refresh
                   data.workshop_audit.map((ev) => (
                     <tr key={ev.event_id}>
                       <td className="mono" style={{ fontWeight: 600 }}>#{ev.event_id}</td>
-                      <td className="mono">W#{ev.workshop_id}</td>
+                      <td className="mono">#{ev.workshop_id}</td>
                       <td><ActionBadge action={ev.action_type} /></td>
                       <td>
                         <span className="diff-pill">
-                          <span className="diff-old">{ev.old_title || "NULL"}</span>
+                          <span className="diff-old">{ev.old_title || "—"}</span>
                           <ArrowRight size={11} />
-                          <span className="diff-new">{ev.new_title || "NULL"}</span>
+                          <span className="diff-new">{ev.new_title || "Deleted"}</span>
                         </span>
                       </td>
                       <td>
                         <span className="diff-pill">
-                          <span className="diff-old">{ev.old_status || "NULL"}</span>
+                          <span className="diff-old">{ev.old_status || "—"}</span>
                           <ArrowRight size={11} />
-                          <span className="diff-new">{ev.new_status || "NULL"}</span>
+                          <span className="diff-new">{ev.new_status || "Deleted"}</span>
                         </span>
                       </td>
                       <td>{ev.new_reason || ev.old_reason || <span className="mono" style={{ color: "var(--muted)" }}>—</span>}</td>
@@ -224,7 +209,7 @@ export default function AuditExplorer({ onTraceWorkshop, onTraceBooking, refresh
                           className="btn btn-sm"
                           onClick={() => onTraceWorkshop(ev.workshop_id)}
                         >
-                          <GitBranch size={12} /> Trace
+                          View
                         </button>
                       </td>
                     </tr>
@@ -241,51 +226,52 @@ export default function AuditExplorer({ onTraceWorkshop, onTraceBooking, refresh
         <div className="panel">
           <div className="panel-header">
             <div>
-              <div className="panel-sub">BOOKING_AUDIT · Immutable Child Log</div>
-              <h2 className="panel-title">Booking Audit Events ({data.booking_audit.length})</h2>
+              <div className="panel-sub">booking_audit</div>
+              <h2 className="panel-title">Booking Changes ({data.booking_audit.length})</h2>
             </div>
           </div>
           <div className="table-wrap">
             <table className="ledger-table">
               <thead>
                 <tr>
-                  <th>Event ID</th>
-                  <th>Booking Key</th>
-                  <th>Student</th>
+                  <th>Event</th>
+                  <th>Workshop / Student</th>
                   <th>Action</th>
-                  <th>Status Diff</th>
-                  <th>Cause FK Link</th>
-                  <th>Changed By</th>
+                  <th>Status Change</th>
+                  <th>Causal Link</th>
+                  <th>User</th>
                   <th>Timestamp</th>
-                  <th>Trace</th>
+                  <th>History</th>
                 </tr>
               </thead>
               <tbody>
                 {data.booking_audit.length === 0 ? (
                   <tr>
-                    <td colSpan={9} className="empty-note">No matching booking audit events.</td>
+                    <td colSpan={8} className="empty-note">No matching booking audit events.</td>
                   </tr>
                 ) : (
                   data.booking_audit.map((ev) => (
                     <tr key={ev.event_id}>
                       <td className="mono" style={{ fontWeight: 600 }}>#{ev.event_id}</td>
-                      <td className="mono">W#{ev.workshop_id} / S#{ev.student_id}</td>
-                      <td>{ev.student_name || `Student #${ev.student_id}`}</td>
+                      <td>
+                        <span className="mono">W#{ev.workshop_id}</span> ·{" "}
+                        {ev.student_name || `Student #${ev.student_id}`}
+                      </td>
                       <td><ActionBadge action={ev.action_type} /></td>
                       <td>
                         <span className="diff-pill">
-                          <span className="diff-old">{ev.old_status || "NULL"}</span>
+                          <span className="diff-old">{ev.old_status || "—"}</span>
                           <ArrowRight size={11} />
-                          <span className="diff-new">{ev.new_status || "NULL"}</span>
+                          <span className="diff-new">{ev.new_status || "Deleted"}</span>
                         </span>
                       </td>
                       <td>
                         {ev.new_cause_id ? (
-                          <span className="mono" style={{ color: "var(--crimson)", fontSize: 12 }}>
-                            cause=#{ev.new_cause_id} ({ev.causal_reason})
+                          <span style={{ color: "var(--crimson)", fontSize: 12 }}>
+                            Event #{ev.new_cause_id} ({ev.causal_reason})
                           </span>
                         ) : (
-                          <span className="mono" style={{ color: "var(--muted)" }}>NULL</span>
+                          <span className="mono" style={{ color: "var(--muted)" }}>—</span>
                         )}
                       </td>
                       <td className="mono" style={{ fontSize: 12 }}>{ev.changed_by}</td>
@@ -296,7 +282,7 @@ export default function AuditExplorer({ onTraceWorkshop, onTraceBooking, refresh
                           className="btn btn-sm"
                           onClick={() => onTraceBooking(ev.workshop_id, ev.student_id)}
                         >
-                          <GitBranch size={12} /> Trace
+                          View
                         </button>
                       </td>
                     </tr>
@@ -307,6 +293,62 @@ export default function AuditExplorer({ onTraceWorkshop, onTraceBooking, refresh
           </div>
         </div>
       )}
+
+      {/* Collapsible SQL Provenance Queries (Q1-Q8) */}
+      <div className="panel">
+        <div className="panel-header">
+          <div>
+            <div className="panel-sub">Saved Why / Where / How SQL Queries</div>
+            <h2 className="panel-title">Provenance SQL Reference ({queries.length})</h2>
+          </div>
+        </div>
+        <div className="panel-body stack-gap" style={{ gap: 10 }}>
+          {queries.map((q) => (
+            <details key={q.id} className="query-details">
+              <summary>
+                <div style={{ display: "flex", alignItems: "center", gap: 8, flexWrap: "wrap" }}>
+                  <span className="mono" style={{ fontWeight: 700 }}>{q.code}</span>
+                  <span className="badge badge-open">{q.category}</span>
+                  <strong>{q.title}</strong>
+                </div>
+                <span style={{ display: "inline-flex", alignItems: "center", gap: 6 }} className="mono">
+                  {q.row_count} row(s) <ChevronDown size={14} />
+                </span>
+              </summary>
+              <div className="panel-body stack-gap" style={{ gap: 10 }}>
+                <div style={{ fontSize: 13, color: "var(--muted)" }}>{q.description}</div>
+                <pre className="sql-block">{q.sql}</pre>
+                <div className="table-wrap">
+                  {q.rows.length === 0 ? (
+                    <div className="empty-note">Query returned 0 rows.</div>
+                  ) : (
+                    <table className="ledger-table">
+                      <thead>
+                        <tr>
+                          {Object.keys(q.rows[0]).map((col) => (
+                            <th key={col}>{col}</th>
+                          ))}
+                        </tr>
+                      </thead>
+                      <tbody>
+                        {q.rows.map((row, rIdx) => (
+                          <tr key={rIdx}>
+                            {Object.entries(row).map(([col, val]) => (
+                              <td key={col} className="mono" style={{ fontSize: 12 }}>
+                                {val === null ? <span style={{ color: "var(--muted)" }}>NULL</span> : String(val)}
+                              </td>
+                            ))}
+                          </tr>
+                        ))}
+                      </tbody>
+                    </table>
+                  )}
+                </div>
+              </div>
+            </details>
+          ))}
+        </div>
+      </div>
     </div>
   );
 }

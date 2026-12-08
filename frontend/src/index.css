@@ -4,8 +4,8 @@
   --sheet: #ffffff;
   --ink: #14181f;
   --muted: #5b616e;
-  --rule: #d8d2c5;
-  --rule-strong: #9c9586;
+  --rule: #dcd6ca;
+  --rule-strong: #a7a092;
 
   --cobalt: #1d4ed8;
   --cobalt-bg: #eff6ff;
@@ -56,7 +56,6 @@ select {
   font-variant-numeric: tabular-nums;
 }
 
-/* Shell Layout */
 .app-shell {
   min-height: 100vh;
   width: 100%;
@@ -93,7 +92,7 @@ select {
 .brand-title {
   margin: 0;
   font-family: var(--font-serif);
-  font-size: 28px;
+  font-size: 27px;
   font-weight: 600;
   letter-spacing: -0.02em;
   line-height: 1.15;
@@ -103,7 +102,7 @@ select {
   display: flex;
   flex-wrap: wrap;
   align-items: center;
-  gap: 10px;
+  gap: 8px;
 }
 
 .telemetry-pill {
@@ -135,7 +134,7 @@ select {
 .nav-strip {
   display: flex;
   flex-wrap: wrap;
-  gap: 2px;
+  gap: 4px;
   border-top: 1px solid var(--rule);
 }
 
@@ -164,21 +163,14 @@ select {
   font-weight: 600;
 }
 
-.nav-index {
-  font-family: var(--font-mono);
-  font-size: 11px;
-  color: var(--muted);
-}
-
 .main-content {
   flex: 1;
-  padding: 20px 28px 36px 28px;
-  max-width: 1560px;
+  padding: 20px 28px 40px 28px;
+  max-width: 1480px;
   width: 100%;
   margin: 0 auto;
 }
 
-/* Status Toast / Banner */
 .status-banner {
   display: flex;
   align-items: center;
@@ -202,7 +194,6 @@ select {
   color: var(--crimson);
 }
 
-/* Split Workspace */
 .split-grid {
   display: grid;
   grid-template-columns: minmax(0, 1.35fr) minmax(0, 1fr);
@@ -246,7 +237,7 @@ select {
   font-size: 11px;
   color: var(--muted);
   text-transform: uppercase;
-  letter-spacing: 0.06em;
+  letter-spacing: 0.05em;
 }
 
 .panel-body {
@@ -261,7 +252,6 @@ select {
   min-width: 0;
 }
 
-/* Tables */
 .table-wrap {
   width: 100%;
   max-width: 100%;
@@ -277,7 +267,7 @@ select {
 
 .ledger-table th {
   text-align: left;
-  padding: 8px 10px;
+  padding: 8px 12px;
   border-bottom: 1px solid var(--ink);
   font-family: var(--font-mono);
   font-size: 11px;
@@ -289,7 +279,7 @@ select {
 }
 
 .ledger-table td {
-  padding: 9px 10px;
+  padding: 10px 12px;
   border-bottom: 1px solid var(--rule);
   vertical-align: middle;
 }
@@ -310,7 +300,6 @@ select {
   background: var(--cobalt-bg);
 }
 
-/* Badges */
 .badge {
   display: inline-flex;
   align-items: center;
@@ -340,17 +329,10 @@ select {
 }
 
 .badge-cancelled,
-.badge-delete,
-.badge-blocked {
+.badge-delete {
   color: var(--crimson);
   background: var(--crimson-bg);
   border-color: #fecaca;
-}
-
-.badge-verified {
-  color: var(--emerald);
-  background: var(--emerald-bg);
-  border-color: #99f6e4;
 }
 
 .badge-neutral {
@@ -359,17 +341,16 @@ select {
   border-color: var(--rule);
 }
 
-/* Buttons & Forms */
 .btn {
   display: inline-flex;
   align-items: center;
   justify-content: center;
   gap: 6px;
-  padding: 6px 11px;
+  padding: 6px 12px;
   border: 1px solid var(--rule-strong);
   background: var(--sheet);
   color: var(--ink);
-  font-size: 12px;
+  font-size: 12.5px;
   font-weight: 500;
   cursor: pointer;
   white-space: nowrap;
@@ -408,8 +389,8 @@ select {
 }
 
 .btn-sm {
-  padding: 4px 8px;
-  font-size: 11.5px;
+  padding: 4px 9px;
+  font-size: 12px;
 }
 
 .action-strip {
@@ -421,7 +402,7 @@ select {
 
 .form-grid {
   display: grid;
-  grid-template-columns: repeat(auto-fit, minmax(min(100%, 150px), 1fr));
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 160px), 1fr));
   gap: 10px;
   align-items: end;
 }
@@ -449,10 +430,13 @@ select {
   border: 1px solid var(--rule-strong);
   background: var(--sheet);
   color: var(--ink);
-  min-height: 32px;
+  min-height: 34px;
 }
 
-/* Diff Badge */
+.field-wide {
+  grid-column: span 2;
+}
+
 .diff-pill {
   display: inline-flex;
   align-items: center;
@@ -471,55 +455,47 @@ select {
   font-weight: 600;
 }
 
-/* Signature Causal Lineage Tracer */
+/* Record History Side Panel */
 .tracer-sticky {
   position: sticky;
   top: 16px;
 }
 
-.causal-diagram {
-  border: 1px solid var(--ink);
-  background: var(--paper);
-  padding: 14px;
-}
-
-.causal-node {
-  background: var(--sheet);
+.cause-summary {
   border: 1px solid var(--rule-strong);
-  padding: 10px 12px;
-}
-
-.causal-node.cause-root {
   border-left: 4px solid var(--crimson);
+  background: var(--paper);
+  padding: 12px 14px;
 }
 
-.causal-node.branch-cancelled {
-  border-left: 4px solid var(--crimson);
-}
-
-.causal-node.branch-withdrawn {
-  border-left: 4px solid var(--ochre);
-  background: var(--ochre-bg);
-}
-
-.causal-bridge {
-  margin-left: 18px;
-  padding: 10px 0 6px 16px;
+.cause-children {
+  margin-top: 10px;
+  margin-left: 10px;
+  padding-left: 12px;
   border-left: 2px solid var(--crimson);
   display: flex;
   flex-direction: column;
-  gap: 8px;
+  gap: 6px;
 }
 
-.fk-label {
-  display: inline-block;
-  font-family: var(--font-mono);
-  font-size: 11px;
-  color: var(--crimson);
-  background: var(--crimson-bg);
-  border: 1px solid #fecaca;
-  padding: 2px 7px;
-  align-self: flex-start;
+.cause-row {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 8px;
+  padding: 7px 10px;
+  background: var(--sheet);
+  border: 1px solid var(--rule);
+  cursor: pointer;
+}
+
+.cause-row:hover {
+  border-color: var(--ink);
+}
+
+.cause-row.untouched {
+  border-left: 3px solid var(--ochre);
+  background: var(--ochre-bg);
 }
 
 .timeline-list {
@@ -549,10 +525,6 @@ select {
   border: 2px solid var(--paper);
 }
 
-.field-wide {
-  grid-column: span 2;
-}
-
 .sql-block {
   margin: 0;
   padding: 12px;
@@ -566,15 +538,25 @@ select {
   border: 1px solid var(--ink);
 }
 
-.proof-grid {
-  display: grid;
-  grid-template-columns: repeat(auto-fit, minmax(min(100%, 420px), 1fr));
-  gap: 16px;
-  min-width: 0;
+.query-details {
+  border: 1px solid var(--rule-strong);
+  background: var(--sheet);
 }
 
-.proof-grid > * {
-  min-width: 0;
+.query-details summary {
+  list-style: none;
+  cursor: pointer;
+  padding: 11px 14px;
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  align-items: center;
+  gap: 8px;
+  background: var(--paper);
+}
+
+.query-details summary:hover {
+  background: var(--paper-alt);
 }
 
 .empty-note {

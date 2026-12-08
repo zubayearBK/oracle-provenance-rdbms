@@ -1,0 +1,54 @@
+services:
+  backend:
+    build:
+      context: ./backend
+    container_name: cse464-provenance-api
+    env_file:
+      - .env
+    environment:
+      ORACLE_HOST: ${ORACLE_HOST:-host.docker.internal}
+      ORACLE_PORT: ${ORACLE_PORT:-1521}
+      ORACLE_SERVICE: ${ORACLE_SERVICE:-FREEPDB1}
+    extra_hosts:
+      - "host.docker.internal:host-gateway"
+    ports:
+      - "${BACKEND_PORT:-8000}:8000"
+    healthcheck:
+      test: ["CMD", "python", "-c", "import urllib.request; urllib.request.urlopen('http://localhost:8000/api/health')"]
+      interval: 15s
+      timeout: 5s
+      retries: 5
+      start_period: 10s
+
+  frontend:
+    build:
+      context: ./frontend
+      args:
+        VITE_API_BASE_URL: ""
+    container_name: cse464-provenance-ui
+    depends_on:
+      backend:
+        condition: service_healthy
+    ports:
+      - "${FRONTEND_PORT:-5173}:80"
+
+  oracle-db:
+    image: container-registry.oracle.com/database/free:latest-lite
+    profiles: ["oracle"]
+    container_name: cse464-oracle-26ai
+    environment:
+      ORACLE_PWD: ${ORACLE_PASSWORD:-cse464_pass}
+      ORACLE_USER: ${ORACLE_USER:-cse464_proj}
+      ORACLE_PASSWORD: ${ORACLE_PASSWORD:-cse464_pass}
+      ORACLE_SERVICE: ${ORACLE_SERVICE:-FREEPDB1}
+    ports:
+      - "1521:1521"
+    volumes:
+      - ./docker/oracle-init:/container-entrypoint-initdb.d:ro
+      - ./submission:/opt/cse464/submission:ro
+    healthcheck:
+      test: ["CMD-SHELL", "sqlplus -s / as sysdba <<< 'SELECT 1 FROM dual;' > /dev/null"]
+      interval: 20s
+      timeout: 10s
+      retries: 15
+      start_period: 45s

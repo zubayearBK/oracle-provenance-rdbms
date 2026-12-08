@@ -1,0 +1,28 @@
+# Secrets 
+.env
+*.local
+
+# Private study files, raw faculty docs, and backups
+personal/
+
+# Local AI agent skills 
+.agents/
+.antigravity/
+AGENTS.md
+# Python 
+__pycache__/
+*.py[cod]
+.venv/
+venv/
+
+# Frontend / Node
+node_modules/
+dist/
+build/
+.vite/
+
+# OS 
+.DS_Store
+Thumbs.db
+*.log
+*.swp

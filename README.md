@@ -1,4 +1,4 @@
-# Provenance-Enabled RDBMS — Workshop Booking System (Oracle 26ai)
+# Provenance-Enabled RDBMS: Workshop Booking System (Oracle 26ai)
 
 > **CSE464: Advanced Database Systems (Fall 2026)**
 > Department of Computer Science and Engineering, **East West University**
